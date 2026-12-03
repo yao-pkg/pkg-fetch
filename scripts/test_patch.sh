@@ -22,7 +22,7 @@ fi
 echo "Checking output"
 
 expected_include_strings=("fetching" "extracting" "applying patches" "patching file")
-failing_strings=("failed" "offset" "rejects")
+failing_strings=("failed" "offset" "fuzz" "rejects")
 
 found_all_expected_strings=true
 for s in "${expected_include_strings[@]}"; do

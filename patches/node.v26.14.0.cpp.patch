@@ -1,3 +1,16 @@
+diff --git node/deps/crates/crates.gyp node/deps/crates/crates.gyp
+index 4961aca6f7..a265a4027a 100644
+--- node/deps/crates/crates.gyp
++++ node/deps/crates/crates.gyp
+@@ -81,6 +81,8 @@
+           ['OS=="win"', {
+             'libraries': [
+               '-lntdll',
++              # pkg-fetch backport of nodejs/node#67590 (Rust >= 1.100); drop once upstream links it.
++              '-lsynchronization',
+               '-luserenv'
+             ],
+           }],
 diff --git node/deps/v8/include/v8-initialization.h node/deps/v8/include/v8-initialization.h
 index 406f1d0ba5..fb8eea420d 100644
 --- node/deps/v8/include/v8-initialization.h
