@@ -364,7 +364,7 @@ index 6732808e85..ebb7938f64 100644
      }
    }
 diff --git node/lib/child_process.js node/lib/child_process.js
-index ac7188048b..b5db10168f 100644
+index 2e075ec8c1..5c326a3ee6 100644
 --- node/lib/child_process.js
 +++ node/lib/child_process.js
 @@ -174,7 +174,7 @@ function fork(modulePath, args = [], options) {
@@ -453,10 +453,10 @@ index f9c4a62f02..557c1023d7 100644
      // Only set cache when `internalModuleStat(filename)` succeeds.
      statCache.set(filename, result);
 diff --git node/lib/internal/modules/package_json_reader.js node/lib/internal/modules/package_json_reader.js
-index ea6b7d2639..fd8cb1a065 100644
+index 71612c27cc..480818a4fd 100644
 --- node/lib/internal/modules/package_json_reader.js
 +++ node/lib/internal/modules/package_json_reader.js
-@@ -124,17 +124,20 @@ const requiresJSONParse = (value) => (value !== undefined && (value[0] === '[' |
+@@ -126,17 +126,20 @@ const requiresJSONParse = (value) => (value !== undefined && (value[0] === '[' |
   * @returns {PackageConfig}
   */
  function read(jsonPath, { base, specifier, isESM } = kEmptyObject) {
@@ -545,10 +545,10 @@ index 2c7446af60..95daf7caa1 100644
        throw e; /* node-do-not-add-exception-line */
      }
 diff --git node/src/inspector_agent.cc node/src/inspector_agent.cc
-index 22506e26b3..9b7b6beb7f 100644
+index cfa2f2adb9..be01d96a66 100644
 --- node/src/inspector_agent.cc
 +++ node/src/inspector_agent.cc
-@@ -872,8 +872,7 @@ bool Agent::Start(const std::string& path,
+@@ -876,8 +876,7 @@ bool Agent::Start(const std::string& path,
    host_port_ = host_port;
  
    client_ = std::make_shared<NodeInspectorClient>(parent_env_, is_main);
@@ -558,7 +558,7 @@ index 22506e26b3..9b7b6beb7f 100644
      start_io_thread_async_ = new uv_async_t;
      start_io_thread_async_->data = this;
      CHECK_EQ(0,
-@@ -888,9 +887,6 @@ bool Agent::Start(const std::string& path,
+@@ -892,9 +891,6 @@ bool Agent::Start(const std::string& path,
        start_io_thread_agents.push_back(this);
      }
      parent_env_->AddCleanupHook(StopAcceptingIoThreadStartsHook, this);
@@ -569,10 +569,10 @@ index 22506e26b3..9b7b6beb7f 100644
  
    AtExit(parent_env_, [](void* env) {
 diff --git node/src/node.cc node/src/node.cc
-index 163070b501..78bc5cf490 100644
+index e6a1c7d577..af7583225e 100644
 --- node/src/node.cc
 +++ node/src/node.cc
-@@ -357,6 +357,8 @@ MaybeLocal<Value> StartExecution(Environment* env,
+@@ -354,6 +354,8 @@ MaybeLocal<Value> StartExecution(Environment* env,
      return env->RunSnapshotDeserializeMain();
    }
  
@@ -581,7 +581,7 @@ index 163070b501..78bc5cf490 100644
    if (env->worker_context() != nullptr) {
      return StartExecution(env, "internal/main/worker_thread");
    }
-@@ -588,14 +590,6 @@ static void PlatformInit(ProcessInitializationFlags::Flags flags) {
+@@ -585,14 +587,6 @@ static void PlatformInit(ProcessInitializationFlags::Flags flags) {
    }
  
    if (!(flags & ProcessInitializationFlags::kNoDefaultSignalHandling)) {
@@ -791,10 +791,10 @@ index 3295121b87..bfe838b8c1 100644
 +  return adjacent(c, nargv);
 +}
 diff --git node/src/node_options.cc node/src/node_options.cc
-index c80ef56390..7aa858f51c 100644
+index 0c6e2d6fd4..024a64bd7b 100644
 --- node/src/node_options.cc
 +++ node/src/node_options.cc
-@@ -631,6 +631,7 @@ void Parse(
+@@ -634,6 +634,7 @@ void Parse(
  // TODO(addaleax): Make that unnecessary.
  
  DebugOptionsParser::DebugOptionsParser() {
