@@ -1,3 +1,10 @@
+## [3.6.9](https://github.com/yao-pkg/pkg-fetch/compare/v3.6.8...v3.6.9) (2026-12-03)
+
+### Features
+
+- add v24.23.0 patch ([#233](https://github.com/yao-pkg/pkg-fetch/issues/233)) ([d0db7e4](https://github.com/yao-pkg/pkg-fetch/commit/d0db7e4bc6aef23159e954866eea1c83e30b75bf))
+- add v26.14.0 patch ([#234](https://github.com/yao-pkg/pkg-fetch/issues/234)) ([b2358b6](https://github.com/yao-pkg/pkg-fetch/commit/b2358b67458ca35c7bd1bd934fa7721c9538df3d))
+
 ## [3.6.8](https://github.com/yao-pkg/pkg-fetch/compare/v3.6.7...v3.6.8) (2026-11-16)
 
 ### Features
