@@ -418,10 +418,10 @@ index 0178607289..88c8c2b852 100644
      }
    }
 diff --git node/lib/child_process.js node/lib/child_process.js
-index e72461ea5f..90dd6938a4 100644
+index a60065e705..223b191f58 100644
 --- node/lib/child_process.js
 +++ node/lib/child_process.js
-@@ -171,7 +171,7 @@ function fork(modulePath, args = [], options) {
+@@ -176,7 +176,7 @@ function fork(modulePath, args = [], options) {
      throw new ERR_CHILD_PROCESS_IPC_REQUIRED('options.stdio');
    }
  
@@ -486,7 +486,7 @@ index 0000000000..a697294fdf
 +  }());
 +}());
 diff --git node/lib/internal/modules/cjs/loader.js node/lib/internal/modules/cjs/loader.js
-index 4bd752be19..d2a7c76d7b 100644
+index afa8213567..7b528ae129 100644
 --- node/lib/internal/modules/cjs/loader.js
 +++ node/lib/internal/modules/cjs/loader.js
 @@ -273,12 +273,15 @@ function stat(filename) {
@@ -543,7 +543,7 @@ index 9cf3e64e90..99ee29a113 100644
      __proto__: null,
      ...result.data,
 diff --git node/lib/internal/process/pre_execution.js node/lib/internal/process/pre_execution.js
-index d17da5d977..56e0ab7b60 100644
+index 286cf16db6..5408ebf19a 100644
 --- node/lib/internal/process/pre_execution.js
 +++ node/lib/internal/process/pre_execution.js
 @@ -42,7 +42,11 @@ const {
@@ -558,7 +558,7 @@ index d17da5d977..56e0ab7b60 100644
    return prepareExecution({
      expandArgv1,
      initializeModules,
-@@ -280,7 +284,8 @@ function patchProcessObject(expandArgv1) {
+@@ -278,7 +282,8 @@ function patchProcessObject(expandArgv1) {
    let mainEntry;
    // If requested, update process.argv[1] to replace whatever the user provided with the resolved absolute file path of
    // the entry point.
@@ -568,7 +568,7 @@ index d17da5d977..56e0ab7b60 100644
      // Expand process.argv[1] into a full path.
      const path = require('path');
      try {
-@@ -729,6 +734,7 @@ function loadPreloadModules() {
+@@ -721,6 +726,7 @@ function loadPreloadModules() {
    // For user code, we preload modules if `-r` is passed
    const preloadModules = getOptionValue('--require');
    if (preloadModules && preloadModules.length > 0) {
@@ -577,10 +577,10 @@ index d17da5d977..56e0ab7b60 100644
        Module: {
          _preloadModules,
 diff --git node/lib/vm.js node/lib/vm.js
-index ae71080620..b05638de75 100644
+index 2c7446af60..95daf7caa1 100644
 --- node/lib/vm.js
 +++ node/lib/vm.js
-@@ -98,6 +98,7 @@ class Script extends ContextifyScript {
+@@ -99,6 +99,7 @@ class Script extends ContextifyScript {
        produceCachedData = false,
        importModuleDynamically,
        [kParsingContext]: parsingContext,
@@ -588,7 +588,7 @@ index ae71080620..b05638de75 100644
      } = options;
  
      validateString(filename, 'options.filename');
-@@ -121,7 +122,8 @@ class Script extends ContextifyScript {
+@@ -122,7 +123,8 @@ class Script extends ContextifyScript {
              cachedData,
              produceCachedData,
              parsingContext,
@@ -613,7 +613,7 @@ index 31277a74d1..91306400df 100644
  
    AtExit(parent_env_, [](void* env) {
 diff --git node/src/node.cc node/src/node.cc
-index 92c5fd8cb6..f550d2b3cb 100644
+index 0fe98bee62..726121e375 100644
 --- node/src/node.cc
 +++ node/src/node.cc
 @@ -356,6 +356,8 @@ MaybeLocal<Value> StartExecution(Environment* env,
@@ -835,7 +835,7 @@ index 3295121b87..bfe838b8c1 100644
 +  return adjacent(c, nargv);
 +}
 diff --git node/src/node_options.cc node/src/node_options.cc
-index 9ccad939f1..ad49b989f2 100644
+index e6ac8e0033..019419f34b 100644
 --- node/src/node_options.cc
 +++ node/src/node_options.cc
 @@ -474,6 +474,7 @@ void Parse(
