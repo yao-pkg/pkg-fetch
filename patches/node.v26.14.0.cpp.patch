@@ -1,12 +1,12 @@
 diff --git node/deps/crates/crates.gyp node/deps/crates/crates.gyp
+index 4961aca6f7..a265a4027a 100644
 --- node/deps/crates/crates.gyp
 +++ node/deps/crates/crates.gyp
-@@ -81,6 +81,9 @@
+@@ -81,6 +81,8 @@
            ['OS=="win"', {
              'libraries': [
                '-lntdll',
-+              # pkg-fetch: backport of nodejs/node#67590 (Rust >= 1.100 std needs WaitOnAddress).
-+              # Drop this hunk once the target Node version ships '-lsynchronization' upstream.
++              # pkg-fetch backport of nodejs/node#67590 (Rust >= 1.100); drop once upstream links it.
 +              '-lsynchronization',
                '-luserenv'
              ],
