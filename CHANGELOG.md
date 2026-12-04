@@ -1,3 +1,10 @@
+## [3.6.10](https://github.com/yao-pkg/pkg-fetch/compare/v3.6.9...v3.6.10) (2026-12-04)
+
+### Bug Fixes
+
+- link synchronization.lib for Node 26 Rust crates on Windows ([#235](https://github.com/yao-pkg/pkg-fetch/issues/235)) ([da884e0](https://github.com/yao-pkg/pkg-fetch/commit/da884e0bc5910f2aa7044e80c452dab921687651)), closes [nodejs/node#67590](https://github.com/nodejs/node/issues/67590)
+- update expected shas ([#236](https://github.com/yao-pkg/pkg-fetch/issues/236)) ([f66bdf6](https://github.com/yao-pkg/pkg-fetch/commit/f66bdf634232e5a618671ce80694d8a03d50c9fb))
+
 ## [3.6.9](https://github.com/yao-pkg/pkg-fetch/compare/v3.6.8...v3.6.9) (2026-12-03)
 
 ### Features
