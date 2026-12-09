@@ -410,7 +410,7 @@ index 0f9442ea7a..e30582b3cc 100644
      __proto__: null,
      ...result.data,
 diff --git node/lib/internal/process/pre_execution.js node/lib/internal/process/pre_execution.js
-index 3546544ad0..7a285054a5 100644
+index 8a7362bc09..da898ca626 100644
 --- node/lib/internal/process/pre_execution.js
 +++ node/lib/internal/process/pre_execution.js
 @@ -49,7 +49,11 @@ const {
@@ -425,7 +425,7 @@ index 3546544ad0..7a285054a5 100644
    return prepareExecution({
      expandArgv1,
      initializeModules,
-@@ -266,7 +270,8 @@ function patchProcessObject(expandArgv1) {
+@@ -276,7 +280,8 @@ function patchProcessObject(expandArgv1) {
    let mainEntry;
    // If requested, update process.argv[1] to replace whatever the user provided with the resolved absolute file path of
    // the entry point.
@@ -435,7 +435,7 @@ index 3546544ad0..7a285054a5 100644
      // Expand process.argv[1] into a full path.
      const path = require('path');
      try {
-@@ -748,6 +753,7 @@ function loadPreloadModules() {
+@@ -758,6 +763,7 @@ function loadPreloadModules() {
    // For user code, we preload modules if `-r` is passed
    const preloadModules = getOptionValue('--require');
    if (preloadModules && preloadModules.length > 0) {
