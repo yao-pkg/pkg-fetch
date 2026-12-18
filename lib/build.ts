@@ -282,9 +282,9 @@ async function compileOnUnix(
 
   args.push(...getConfigureArgs(getMajor(nodeVersion), targetPlatform, targetArch));
 
-  // extra configure flags from the environment, e.g. "--ninja" in macOS CI
-  const extraConfigureArgs = (process.env.NODE_CONFIGURE_ARGS || '').split(/\s+/).filter(Boolean);
-  args.push(...extraConfigureArgs);
+  // lets CI opt into configure flags (e.g. --ninja) without a code change
+  const { NODE_CONFIGURE_ARGS = '' } = process.env;
+  args.push(...NODE_CONFIGURE_ARGS.split(/\s+/).filter(Boolean));
 
   log.info("Running configure with: ", args.join(" "));
   // TODO same for windows?

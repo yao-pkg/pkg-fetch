@@ -93,7 +93,7 @@ jobs:
           CC_host: clang
           CXX_host: clang++
           MAKE_JOB_COUNT: 4 # prevent to run out of memory
-          # configure writes BUILD_WITH=ninja, so `make -j N` runs `ninja -j N`
+          # make then drives ninja; GNU make 4 (above) forwards -j N to it
           NODE_CONFIGURE_ARGS: --ninja
           # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
@@ -221,7 +221,7 @@ jobs:
           CC_host: clang
           CXX_host: clang++
           MAKE_JOB_COUNT: 2 # prevent to run out of memory
-          # configure writes BUILD_WITH=ninja, so `make -j N` runs `ninja -j N`
+          # make then drives ninja; GNU make 4 (above) forwards -j N to it
           NODE_CONFIGURE_ARGS: --ninja
           # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
