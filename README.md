@@ -126,15 +126,16 @@ Node.js binaries built by this project use the `small-icu` option to reduce the 
 
 ## Environment
 
-| Var              | Description                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ |
-| `PKG_BUILD_PATH` | Directory to use to clone and build nodejs binaries. Default to system temporary directory                   |
-| `PKG_CACHE_PATH` | Path to pkg-cache. Default to `~/.pkg-cache`                                                                 |
-| `PKG_IGNORE_TAG` | Ignore tag folder when checking local binary path                                                            |
-| `PKG_NODE_PATH`  | Custom path to the local nodejs binary to use                                                                |
-| `HTTPS_PROXY`    | Optional HTTPS proxy to use when fetching binaries                                                           |
-| `HTTP_PROXY`     | Optional HTTP proxy to use when fetching binaries                                                            |
-| `MAKE_JOB_COUNT` | Number of parallel jobs when building binaries (value passed to `make -j` option). Default to number of cpus |
-| `CFLAGS`         | Flags to use when invoking C compiler                                                                        |
-| `CXXFLAGS`       | Flags to use when invoking C++ compiler                                                                      |
-| `STRIP`          | Path to `strip` command. Default to `strip`                                                                  |
+| Var                   | Description                                                                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PKG_BUILD_PATH`      | Directory to use to clone and build nodejs binaries. Default to system temporary directory                                                   |
+| `PKG_CACHE_PATH`      | Path to pkg-cache. Default to `~/.pkg-cache`                                                                                                 |
+| `PKG_IGNORE_TAG`      | Ignore tag folder when checking local binary path                                                                                            |
+| `PKG_NODE_PATH`       | Custom path to the local nodejs binary to use                                                                                                |
+| `HTTPS_PROXY`         | Optional HTTPS proxy to use when fetching binaries                                                                                           |
+| `HTTP_PROXY`          | Optional HTTP proxy to use when fetching binaries                                                                                            |
+| `MAKE_JOB_COUNT`      | Number of parallel jobs when building binaries (value passed to `make -j` option). Default to number of cpus                                 |
+| `NODE_CONFIGURE_ARGS` | Extra arguments appended to Node's `./configure` on Unix, e.g. `--ninja` to build with Ninja (`MAKE_JOB_COUNT` is then passed to `ninja -j`) |
+| `CFLAGS`              | Flags to use when invoking C compiler                                                                                                        |
+| `CXXFLAGS`            | Flags to use when invoking C++ compiler                                                                                                      |
+| `STRIP`               | Path to `strip` command. Default to `strip`                                                                                                  |

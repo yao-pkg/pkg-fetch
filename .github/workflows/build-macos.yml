@@ -81,6 +81,10 @@ jobs:
           df -h
           echo "::endgroup::"
 
+      # ninja is preinstalled on the runner image; fail fast if it ever goes away
+      - name: Check ninja
+        run: ninja --version
+
       - run: yarn start --node-range node${{ matrix.target-node }} --arch x64 --output dist
         env:
           # bare command names so they resolve to the ccache shims placed first in PATH
@@ -89,6 +93,8 @@ jobs:
           CC_host: clang
           CXX_host: clang++
           MAKE_JOB_COUNT: 4 # prevent to run out of memory
+          # configure writes BUILD_WITH=ninja, so `make -j N` runs `ninja -j N`
+          NODE_CONFIGURE_ARGS: --ninja
           # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
 
@@ -203,6 +209,10 @@ jobs:
           df -h
           echo "::endgroup::"
 
+      # ninja is preinstalled on the runner image; fail fast if it ever goes away
+      - name: Check ninja
+        run: ninja --version
+
       - run: yarn start --node-range node${{ matrix.target-node }} --arch arm64 --output dist
         env:
           # bare command names so they resolve to the ccache shims placed first in PATH
@@ -211,6 +221,8 @@ jobs:
           CC_host: clang
           CXX_host: clang++
           MAKE_JOB_COUNT: 2 # prevent to run out of memory
+          # configure writes BUILD_WITH=ninja, so `make -j N` runs `ninja -j N`
+          NODE_CONFIGURE_ARGS: --ninja
           # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
 

@@ -282,6 +282,10 @@ async function compileOnUnix(
 
   args.push(...getConfigureArgs(getMajor(nodeVersion), targetPlatform, targetArch));
 
+  // extra configure flags from the environment, e.g. "--ninja" in macOS CI
+  const extraConfigureArgs = (process.env.NODE_CONFIGURE_ARGS || '').split(/\s+/).filter(Boolean);
+  args.push(...extraConfigureArgs);
+
   log.info("Running configure with: ", args.join(" "));
   // TODO same for windows?
   await spawn('/bin/sh', ['./configure', ...args], {
