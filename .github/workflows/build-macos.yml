@@ -20,7 +20,7 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 2G
+      CCACHE_MAXSIZE: 1.5G
       CACHE_KEY_PREFIX: ccache-macos-x64-node${{ matrix.target-node }}-
       CACHE_KEY: ccache-macos-x64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
 
@@ -31,6 +31,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false # no step needs git auth; keeps the actions: write token off disk
 
       - name: Restore ccache
         uses: actions/cache/restore@v4
@@ -151,7 +153,7 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 2G
+      CCACHE_MAXSIZE: 1.5G
       CACHE_KEY_PREFIX: ccache-macos-arm64-node${{ matrix.target-node }}-
       CACHE_KEY: ccache-macos-arm64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
 
@@ -162,6 +164,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false # no step needs git auth; keeps the actions: write token off disk
 
       - name: Restore ccache
         uses: actions/cache/restore@v4
