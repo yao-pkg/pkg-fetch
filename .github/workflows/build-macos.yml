@@ -115,12 +115,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          keys=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$CACHE_KEY_PREFIX" --limit 100 --json key --jq '.[].key')
-          if ! grep -qxF "$CACHE_KEY" <<< "$keys"; then
+          entries=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$CACHE_KEY_PREFIX" --limit 100 --json key,createdAt)
+          # ISO times compare as strings; without the fraction a same-second tie deletes nothing
+          mine=$(jq -r '.[] | select(.key == env.CACHE_KEY) | .createdAt | sub("\\.[0-9]+"; "")' <<< "$entries")
+          if [ -z "$mine" ]; then
             echo "::warning::$CACHE_KEY is not in the cache list, keeping older entries"
             exit 0
           fi
-          grep -vxF "$CACHE_KEY" <<< "$keys" |
+          # only entries created before ours, so overlapping runs can't delete each other's
+          jq -r --arg mine "$mine" '.[] | select((.createdAt | sub("\\.[0-9]+"; "")) < $mine) | .key' <<< "$entries" |
             while read -r key; do gh cache delete --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" "$key"; done
 
       - name: Check if binary is compiled, skip if download only
@@ -245,12 +248,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          keys=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$CACHE_KEY_PREFIX" --limit 100 --json key --jq '.[].key')
-          if ! grep -qxF "$CACHE_KEY" <<< "$keys"; then
+          entries=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$CACHE_KEY_PREFIX" --limit 100 --json key,createdAt)
+          # ISO times compare as strings; without the fraction a same-second tie deletes nothing
+          mine=$(jq -r '.[] | select(.key == env.CACHE_KEY) | .createdAt | sub("\\.[0-9]+"; "")' <<< "$entries")
+          if [ -z "$mine" ]; then
             echo "::warning::$CACHE_KEY is not in the cache list, keeping older entries"
             exit 0
           fi
-          grep -vxF "$CACHE_KEY" <<< "$keys" |
+          # only entries created before ours, so overlapping runs can't delete each other's
+          jq -r --arg mine "$mine" '.[] | select((.createdAt | sub("\\.[0-9]+"; "")) < $mine) | .key' <<< "$entries" |
             while read -r key; do gh cache delete --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" "$key"; done
 
       - name: Check if binary is compiled
