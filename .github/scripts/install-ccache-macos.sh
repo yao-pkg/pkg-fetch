@@ -7,7 +7,7 @@ set -euo pipefail
 dir="$RUNNER_TOOL_CACHE/ccache-$CCACHE_VERSION"
 archive="$RUNNER_TEMP/ccache.tar.gz"
 
-curl -fsSL --retry 3 -o "$archive" \
+curl -fsSL --retry 3 --connect-timeout 30 --max-time 300 -o "$archive" \
   "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/ccache-$CCACHE_VERSION-darwin.tar.gz"
 echo "$CCACHE_SHA256  $archive" | shasum -a 256 -c -
 
