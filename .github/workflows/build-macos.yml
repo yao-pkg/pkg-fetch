@@ -21,7 +21,6 @@ jobs:
       CCACHE_COMPILERCHECK: content
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 2G
-      # per-run key; one entry per arch/version is kept on each ref (see the prune step)
       CACHE_KEY_PREFIX: ccache-macos-x64-node${{ matrix.target-node }}-
       CACHE_KEY: ccache-macos-x64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
 
@@ -33,8 +32,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # restore only: the save below runs just when the build compiled something new,
-      # so download-only jobs don't re-upload another version's cache under their key
       - name: Restore ccache
         uses: actions/cache/restore@v4
         with:
@@ -97,19 +94,24 @@ jobs:
           ccache --show-stats || true
           echo "misses=$(ccache --print-stats | awk '$1 == "cache_miss" { print $2 }')" >> "$GITHUB_OUTPUT"
 
-      # misses mean new objects were stored; a download-only job has none
+      # save on the default branch only (every ref's caches count toward the repo limit, and
+      # main can't read a branch's), and only when the build compiled something (misses > 0)
       - name: Save ccache
         id: ccache_save
-        if: always() && steps.ccache_stats.outputs.misses != '' && steps.ccache_stats.outputs.misses != '0'
+        if: >-
+          always() && github.ref_name == github.event.repository.default_branch &&
+          steps.ccache_stats.outputs.misses != '' && steps.ccache_stats.outputs.misses != '0'
         uses: actions/cache/save@v4
         with:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
 
       # keep one entry per arch/version to stay under the repo cache limit; only this ref's
-      # entries, and only once ours exists (cache/save just warns when the upload fails)
+      # entries, and only once ours exists (cache/save just warns when the upload fails).
+      # Housekeeping: a failure here must not skip the artifact upload below.
       - name: Prune older ccache entries
         if: always() && steps.ccache_save.outcome == 'success'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -147,7 +149,6 @@ jobs:
       CCACHE_COMPILERCHECK: content
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 2G
-      # per-run key; one entry per arch/version is kept on each ref (see the prune step)
       CACHE_KEY_PREFIX: ccache-macos-arm64-node${{ matrix.target-node }}-
       CACHE_KEY: ccache-macos-arm64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
 
@@ -159,8 +160,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # restore only: the save below runs just when the build compiled something new,
-      # so download-only jobs don't re-upload another version's cache under their key
       - name: Restore ccache
         uses: actions/cache/restore@v4
         with:
@@ -225,19 +224,24 @@ jobs:
           ccache --show-stats || true
           echo "misses=$(ccache --print-stats | awk '$1 == "cache_miss" { print $2 }')" >> "$GITHUB_OUTPUT"
 
-      # misses mean new objects were stored; a download-only job has none
+      # save on the default branch only (every ref's caches count toward the repo limit, and
+      # main can't read a branch's), and only when the build compiled something (misses > 0)
       - name: Save ccache
         id: ccache_save
-        if: always() && steps.ccache_stats.outputs.misses != '' && steps.ccache_stats.outputs.misses != '0'
+        if: >-
+          always() && github.ref_name == github.event.repository.default_branch &&
+          steps.ccache_stats.outputs.misses != '' && steps.ccache_stats.outputs.misses != '0'
         uses: actions/cache/save@v4
         with:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
 
       # keep one entry per arch/version to stay under the repo cache limit; only this ref's
-      # entries, and only once ours exists (cache/save just warns when the upload fails)
+      # entries, and only once ours exists (cache/save just warns when the upload fails).
+      # Housekeeping: a failure here must not skip the artifact upload below.
       - name: Prune older ccache entries
         if: always() && steps.ccache_save.outcome == 'success'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
