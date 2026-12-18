@@ -4,9 +4,16 @@ on:
   workflow_dispatch:
   workflow_call:
 
+env:
+  CCACHE_VERSION: 4.14.4
+  CCACHE_SHA256: de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72
+
 jobs:
   macos-x64:
     runs-on: macos-15-intel
+    permissions:
+      contents: read
+      actions: write # prune superseded ccache entries
     env:
       # ccache: rewrite absolute paths under the workspace to relative ones so
       # cached objects stay valid across runs, and key the compiler by content.
@@ -23,11 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # restore only: the save below runs just when the build compiled something new,
+      # so download-only jobs don't re-upload another version's cache under their key
       - name: Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .ccache
-          key: ccache-macos-x64-node${{ matrix.target-node }}-${{ hashFiles('patches/**', 'lib/build.ts', 'lib/apply-patches.ts', 'package.json', 'yarn.lock') }}
+          key: ccache-macos-x64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ccache-macos-x64-node${{ matrix.target-node }}-
             ccache-macos-x64-
@@ -48,15 +57,15 @@ jobs:
         run: |
           pip install setuptools
 
-      # ccache speeds up rebuilds; GNU make v4 fixes `make -j N`
+      # GNU make v4 fixes `make -j N`
       # (https://github.com/nodejs/node/issues/53176#issuecomment-2134740862)
-      - name: Install build tools (ccache, GNU make)
-        run: brew install ccache make
-
-      - name: Put build tools first in PATH
+      - name: Install GNU make
         run: |
+          brew install make
           echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix)/opt/ccache/libexec" >> "$GITHUB_PATH"
+
+      - name: Install ccache
+        run: .github/scripts/install-ccache-macos.sh
 
       # Remove unneeded stuff to free up build space (from Node https://github.com/nodejs/build/issues/3878)
       - name: Cleanup before build
@@ -79,8 +88,32 @@ jobs:
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
 
       - name: Show ccache stats
+        id: ccache_stats
         if: always()
-        run: ccache --show-stats || true
+        run: |
+          ccache --show-stats || true
+          echo "misses=$(ccache --print-stats | awk '$1 == "cache_miss" { print $2 }')" >> "$GITHUB_OUTPUT"
+
+      # misses mean new objects were stored; a download-only job has none
+      - name: Save ccache
+        id: ccache_save
+        if: always() && steps.ccache_stats.outputs.misses != '' && steps.ccache_stats.outputs.misses != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-macos-x64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # keep one entry per arch/version: the repo has a 10 GB cache limit and each entry is ~2 GB
+      - name: Prune older ccache entries
+        if: always() && steps.ccache_save.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: ccache-macos-x64-node${{ matrix.target-node }}-
+          KEEP: ccache-macos-x64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key "$PREFIX" --limit 100 --json key --jq '.[].key' |
+            grep -vxF "$KEEP" |
+            while read -r key; do gh cache delete --repo "$GITHUB_REPOSITORY" "$key"; done
 
       - name: Check if binary is compiled, skip if download only
         id: check_file
@@ -98,6 +131,9 @@ jobs:
     # macos-15 is arm64 and ships Xcode 16.4, whose libc++ provides std::atomic_ref
     # (required by V8 in Node 26). macos-14's newest Xcode is 16.2 and fails to build.
     runs-on: macos-15
+    permissions:
+      contents: read
+      actions: write # prune superseded ccache entries
     env:
       # ccache: rewrite absolute paths under the workspace to relative ones so
       # cached objects stay valid across runs, and key the compiler by content.
@@ -114,11 +150,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # restore only: the save below runs just when the build compiled something new,
+      # so download-only jobs don't re-upload another version's cache under their key
       - name: Restore ccache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .ccache
-          key: ccache-macos-arm64-node${{ matrix.target-node }}-${{ hashFiles('patches/**', 'lib/build.ts', 'lib/apply-patches.ts', 'package.json', 'yarn.lock') }}
+          key: ccache-macos-arm64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ccache-macos-arm64-node${{ matrix.target-node }}-
             ccache-macos-arm64-
@@ -141,15 +179,15 @@ jobs:
 
       - run: yarn install --ignore-engines
 
-      # add missing distutils package to python 3.12, plus ccache and GNU make v4
+      # add missing distutils package to python 3.12, plus GNU make v4
       # (GNU make v4 fixes `make -j N`: https://github.com/nodejs/node/issues/53176#issuecomment-2134740862)
       - name: Install build tools
-        run: brew install python-setuptools ccache make
-
-      - name: Put build tools first in PATH
         run: |
+          brew install python-setuptools make
           echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix)/opt/ccache/libexec" >> "$GITHUB_PATH"
+
+      - name: Install ccache
+        run: .github/scripts/install-ccache-macos.sh
 
       # Remove unneeded stuff to free up build space (from Node https://github.com/nodejs/build/issues/3878)
       - name: Cleanup before build
@@ -172,8 +210,32 @@ jobs:
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
 
       - name: Show ccache stats
+        id: ccache_stats
         if: always()
-        run: ccache --show-stats || true
+        run: |
+          ccache --show-stats || true
+          echo "misses=$(ccache --print-stats | awk '$1 == "cache_miss" { print $2 }')" >> "$GITHUB_OUTPUT"
+
+      # misses mean new objects were stored; a download-only job has none
+      - name: Save ccache
+        id: ccache_save
+        if: always() && steps.ccache_stats.outputs.misses != '' && steps.ccache_stats.outputs.misses != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-macos-arm64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # keep one entry per arch/version: the repo has a 10 GB cache limit and each entry is ~2 GB
+      - name: Prune older ccache entries
+        if: always() && steps.ccache_save.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: ccache-macos-arm64-node${{ matrix.target-node }}-
+          KEEP: ccache-macos-arm64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          gh cache list --repo "$GITHUB_REPOSITORY" --key "$PREFIX" --limit 100 --json key --jq '.[].key' |
+            grep -vxF "$KEEP" |
+            while read -r key; do gh cache delete --repo "$GITHUB_REPOSITORY" "$key"; done
 
       - name: Check if binary is compiled
         id: check_file
