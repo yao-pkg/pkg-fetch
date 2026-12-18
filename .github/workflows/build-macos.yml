@@ -5,6 +5,7 @@ on:
   workflow_call:
 
 env:
+  # bump together: sha256 of ccache-<version>-darwin.tar.gz from github.com/ccache/ccache/releases
   CCACHE_VERSION: 4.14.4
   CCACHE_SHA256: de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72
 
@@ -108,9 +109,7 @@ jobs:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
 
-      # keep one entry per arch/version to stay under the repo cache limit; only this ref's
-      # entries, and only once ours exists (cache/save just warns when the upload fails).
-      # Housekeeping: a failure here must not skip the artifact upload below.
+      # keep one entry per arch/version on this ref, to stay under the repo cache limit
       - name: Prune older ccache entries
         if: always() && steps.ccache_save.outcome == 'success'
         continue-on-error: true
@@ -118,13 +117,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           entries=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$CACHE_KEY_PREFIX" --limit 100 --json key,createdAt)
-          # ISO times compare as strings; without the fraction a same-second tie deletes nothing
+          # cache/save only warns when the upload fails, so check ours exists before deleting
           mine=$(jq -r '.[] | select(.key == env.CACHE_KEY) | .createdAt | sub("\\.[0-9]+"; "")' <<< "$entries")
           if [ -z "$mine" ]; then
             echo "::warning::$CACHE_KEY is not in the cache list, keeping older entries"
             exit 0
           fi
-          # only entries created before ours, so overlapping runs can't delete each other's
+          # delete only entries created strictly before ours (to the second; ISO strings compare
+          # in time order), so of two overlapping runs the older never deletes the newer's entry
           jq -r --arg mine "$mine" '.[] | select((.createdAt | sub("\\.[0-9]+"; "")) < $mine) | .key' <<< "$entries" |
             while read -r key; do gh cache delete --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" "$key"; done
 
@@ -243,9 +243,7 @@ jobs:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
 
-      # keep one entry per arch/version to stay under the repo cache limit; only this ref's
-      # entries, and only once ours exists (cache/save just warns when the upload fails).
-      # Housekeeping: a failure here must not skip the artifact upload below.
+      # keep one entry per arch/version on this ref, to stay under the repo cache limit
       - name: Prune older ccache entries
         if: always() && steps.ccache_save.outcome == 'success'
         continue-on-error: true
@@ -253,13 +251,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           entries=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --key "$CACHE_KEY_PREFIX" --limit 100 --json key,createdAt)
-          # ISO times compare as strings; without the fraction a same-second tie deletes nothing
+          # cache/save only warns when the upload fails, so check ours exists before deleting
           mine=$(jq -r '.[] | select(.key == env.CACHE_KEY) | .createdAt | sub("\\.[0-9]+"; "")' <<< "$entries")
           if [ -z "$mine" ]; then
             echo "::warning::$CACHE_KEY is not in the cache list, keeping older entries"
             exit 0
           fi
-          # only entries created before ours, so overlapping runs can't delete each other's
+          # delete only entries created strictly before ours (to the second; ISO strings compare
+          # in time order), so of two overlapping runs the older never deletes the newer's entry
           jq -r --arg mine "$mine" '.[] | select((.createdAt | sub("\\.[0-9]+"; "")) < $mine) | .key' <<< "$entries" |
             while read -r key; do gh cache delete --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" "$key"; done
 
