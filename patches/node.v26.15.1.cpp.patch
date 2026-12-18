@@ -377,10 +377,10 @@ index 6732808e85..ebb7938f64 100644
      }
    }
 diff --git node/lib/child_process.js node/lib/child_process.js
-index 2e075ec8c1..5c326a3ee6 100644
+index 58a6f57e7a..eb4728e3d2 100644
 --- node/lib/child_process.js
 +++ node/lib/child_process.js
-@@ -174,7 +174,7 @@ function fork(modulePath, args = [], options) {
+@@ -176,7 +176,7 @@ function fork(modulePath, args = [], options) {
      throw new ERR_CHILD_PROCESS_IPC_REQUIRED('options.stdio');
    }
  
@@ -558,10 +558,10 @@ index 2c7446af60..95daf7caa1 100644
        throw e; /* node-do-not-add-exception-line */
      }
 diff --git node/src/inspector_agent.cc node/src/inspector_agent.cc
-index cfa2f2adb9..be01d96a66 100644
+index a86fde0e14..e2a892a0aa 100644
 --- node/src/inspector_agent.cc
 +++ node/src/inspector_agent.cc
-@@ -876,8 +876,7 @@ bool Agent::Start(const std::string& path,
+@@ -881,8 +881,7 @@ bool Agent::Start(const std::string& path,
    host_port_ = host_port;
  
    client_ = std::make_shared<NodeInspectorClient>(parent_env_, is_main);
@@ -571,7 +571,7 @@ index cfa2f2adb9..be01d96a66 100644
      start_io_thread_async_ = new uv_async_t;
      start_io_thread_async_->data = this;
      CHECK_EQ(0,
-@@ -892,9 +891,6 @@ bool Agent::Start(const std::string& path,
+@@ -897,9 +896,6 @@ bool Agent::Start(const std::string& path,
        start_io_thread_agents.push_back(this);
      }
      parent_env_->AddCleanupHook(StopAcceptingIoThreadStartsHook, this);
@@ -610,7 +610,7 @@ index e6a1c7d577..af7583225e 100644
    }
  
 diff --git node/src/node_contextify.cc node/src/node_contextify.cc
-index 2c06a363b1..7b65e6bf9f 100644
+index 325c10dcc1..da70087ea1 100644
 --- node/src/node_contextify.cc
 +++ node/src/node_contextify.cc
 @@ -88,6 +88,7 @@ using v8::String;
@@ -650,7 +650,7 @@ index 2c06a363b1..7b65e6bf9f 100644
    }
  
    ContextifyScript* contextify_script = New(env, args.This());
-@@ -1058,6 +1064,10 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
+@@ -1057,6 +1063,10 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
    ShouldNotAbortOnUncaughtScope no_abort_scope(env);
    Context::Scope scope(parsing_context);
  
@@ -661,7 +661,7 @@ index 2c06a363b1..7b65e6bf9f 100644
    MaybeLocal<UnboundScript> maybe_v8_script =
        ScriptCompiler::CompileUnboundScript(isolate, &source, compile_options);
  
-@@ -1072,6 +1082,12 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
+@@ -1071,6 +1081,12 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
      return;
    }
  
@@ -674,7 +674,7 @@ index 2c06a363b1..7b65e6bf9f 100644
    contextify_script->set_unbound_script(v8_script);
  
    std::unique_ptr<ScriptCompiler::CachedData> new_cached_data;
-@@ -1084,7 +1100,7 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
+@@ -1083,7 +1099,7 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
    if (contextify_script->object()
            ->SetPrivate(context, env->host_defined_option_symbol(), id_symbol)
            .IsNothing()) {
@@ -683,7 +683,7 @@ index 2c06a363b1..7b65e6bf9f 100644
    }
    if (StoreCodeCacheResult(env,
                             self,
-@@ -1095,6 +1111,9 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
+@@ -1094,6 +1110,9 @@ void ContextifyScript::New(const FunctionCallbackInfo<Value>& args) {
            .IsNothing()) {
      return;
    }
@@ -804,10 +804,10 @@ index 3295121b87..bfe838b8c1 100644
 +  return adjacent(c, nargv);
 +}
 diff --git node/src/node_options.cc node/src/node_options.cc
-index 0c6e2d6fd4..024a64bd7b 100644
+index 8fc7121053..e53a56ef9e 100644
 --- node/src/node_options.cc
 +++ node/src/node_options.cc
-@@ -634,6 +634,7 @@ void Parse(
+@@ -645,6 +645,7 @@ void Parse(
  // TODO(addaleax): Make that unnecessary.
  
  DebugOptionsParser::DebugOptionsParser() {
