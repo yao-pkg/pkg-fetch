@@ -8,6 +8,9 @@ env:
   # bump together: sha256 of ccache-<version>-darwin.tar.gz from github.com/ccache/ccache/releases
   CCACHE_VERSION: 4.14.4
   CCACHE_SHA256: de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72
+  # a saved entry is ~1.1x this; between save and prune 3 entries exist (this arch's old + new,
+  # the other arch's): 3 x ~2.75 GB stays under the 10 GB repo cache limit
+  CCACHE_MAXSIZE: 2.5G
 
 jobs:
   macos-x64:
@@ -21,9 +24,10 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 1.5G
-      CACHE_KEY_PREFIX: ccache-macos-x64-node${{ matrix.target-node }}-
-      CACHE_KEY: ccache-macos-x64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
+      # one entry per arch: most hits are bundled deps, shared across Node versions.
+      # -node<N> keeps the matrix legs' keys apart (they share run_id); restore matches the prefix only
+      CACHE_KEY_PREFIX: ccache-macos-x64-
+      CACHE_KEY: ccache-macos-x64-${{ github.run_id }}-${{ github.run_attempt }}-node${{ matrix.target-node }}
 
     strategy:
       fail-fast: false
@@ -40,9 +44,7 @@ jobs:
         with:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
-          restore-keys: |
-            ${{ env.CACHE_KEY_PREFIX }}
-            ccache-macos-x64-
+          restore-keys: ${{ env.CACHE_KEY_PREFIX }}
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -109,7 +111,7 @@ jobs:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
 
-      # keep one entry per arch/version on this ref, to stay under the repo cache limit
+      # keep one entry per arch on this ref (the newest), to stay under the repo cache limit
       - name: Prune older ccache entries
         if: always() && steps.ccache_save.outcome == 'success'
         continue-on-error: true
@@ -142,9 +144,10 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 1.5G
-      CACHE_KEY_PREFIX: ccache-macos-arm64-node${{ matrix.target-node }}-
-      CACHE_KEY: ccache-macos-arm64-node${{ matrix.target-node }}-${{ github.run_id }}-${{ github.run_attempt }}
+      # one entry per arch: most hits are bundled deps, shared across Node versions.
+      # -node<N> keeps the matrix legs' keys apart (they share run_id); restore matches the prefix only
+      CACHE_KEY_PREFIX: ccache-macos-arm64-
+      CACHE_KEY: ccache-macos-arm64-${{ github.run_id }}-${{ github.run_attempt }}-node${{ matrix.target-node }}
 
     strategy:
       fail-fast: false
@@ -161,9 +164,7 @@ jobs:
         with:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
-          restore-keys: |
-            ${{ env.CACHE_KEY_PREFIX }}
-            ccache-macos-arm64-
+          restore-keys: ${{ env.CACHE_KEY_PREFIX }}
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -232,7 +233,7 @@ jobs:
           path: .ccache
           key: ${{ env.CACHE_KEY }}
 
-      # keep one entry per arch/version on this ref, to stay under the repo cache limit
+      # keep one entry per arch on this ref (the newest), to stay under the repo cache limit
       - name: Prune older ccache entries
         if: always() && steps.ccache_save.outcome == 'success'
         continue-on-error: true

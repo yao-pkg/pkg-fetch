@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deletes this ref's ccache entries under $CACHE_KEY_PREFIX that are older than $CACHE_KEY,
-# keeping one entry per arch/version so the macOS caches stay under the repo cache limit.
+# keeping one entry per arch so the macOS caches stay under the repo cache limit.
 set -euo pipefail
 
 : "${CACHE_KEY:?}" "${CACHE_KEY_PREFIX:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_REF:?}"
