@@ -282,6 +282,10 @@ async function compileOnUnix(
 
   args.push(...getConfigureArgs(getMajor(nodeVersion), targetPlatform, targetArch));
 
+  // lets CI opt into configure flags (e.g. --ninja) without a code change
+  const { NODE_CONFIGURE_ARGS = '' } = process.env;
+  args.push(...NODE_CONFIGURE_ARGS.split(/\s+/).filter(Boolean));
+
   log.info("Running configure with: ", args.join(" "));
   // TODO same for windows?
   await spawn('/bin/sh', ['./configure', ...args], {

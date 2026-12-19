@@ -81,14 +81,19 @@ jobs:
           df -h
           echo "::endgroup::"
 
+      # ninja is preinstalled on the runner image; fail fast if it ever goes away
+      - name: Check ninja
+        run: ninja --version
+
       - run: yarn start --node-range node${{ matrix.target-node }} --arch x64 --output dist
         env:
           # bare command names so they resolve to the ccache shims placed first in PATH
           CC: clang
           CXX: clang++
-          CC_host: clang
-          CXX_host: clang++
+          # no CC_host/CXX_host: gyp would treat the native build as a cross-compile and add duplicate host targets
           MAKE_JOB_COUNT: 4 # prevent to run out of memory
+          # make then drives ninja; GNU make 4 (above) forwards -j N to it
+          NODE_CONFIGURE_ARGS: --ninja
           # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
 
@@ -203,14 +208,19 @@ jobs:
           df -h
           echo "::endgroup::"
 
+      # ninja is preinstalled on the runner image; fail fast if it ever goes away
+      - name: Check ninja
+        run: ninja --version
+
       - run: yarn start --node-range node${{ matrix.target-node }} --arch arm64 --output dist
         env:
           # bare command names so they resolve to the ccache shims placed first in PATH
           CC: clang
           CXX: clang++
-          CC_host: clang
-          CXX_host: clang++
+          # no CC_host/CXX_host: gyp would treat the native build as a cross-compile and add duplicate host targets
           MAKE_JOB_COUNT: 2 # prevent to run out of memory
+          # make then drives ninja; GNU make 4 (above) forwards -j N to it
+          NODE_CONFIGURE_ARGS: --ninja
           # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
 
