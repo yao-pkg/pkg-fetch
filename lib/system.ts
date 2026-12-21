@@ -48,7 +48,12 @@ function detectAlpine() {
   const ldd = spawnSync('ldd').stderr?.toString();
 
   if (ldd == null) {
-    return fs.readdirSync('/lib').some((file) => file.startsWith('libc.musl'));
+    try {
+      return fs.readdirSync('/lib').some((file) => file.startsWith('libc.musl'));
+    } catch {
+      // Non-FHS systems such as NixOS may not have /lib.
+      return false;
+    }
   }
 
   if (/\bmusl\b/.test(ldd)) {
